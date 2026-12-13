@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="false"
+        android:label="Ankit motion+ AI tools payload"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name="com.ankitmotion.tools.DepthMapActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity
+            android:name="com.ankitmotion.tools.ToolsHubActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <provider
+            android:name="com.ankitmotion.tools.ToolsInitProvider"
+            android:authorities="com.ankitmotion.plus.aitools.init"
+            android:exported="false"
+            android:initOrder="100" />
+    </application>
+</manifest>

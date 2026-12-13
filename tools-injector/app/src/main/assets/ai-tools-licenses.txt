@@ -1,0 +1,12 @@
+Ankit motion+ injected AI tools — third-party notices
+
+Bundled model: fused_model_uint8_256.onnx, an ONNX export of Depth Anything V2-Small. The official Depth Anything V2 repository states that the Small model is Apache-2.0; Base, Large, and Giant model weights are CC BY-NC 4.0 and are not bundled. The ONNX export and Android integration reference are from the Apache-2.0 Depth-Anything-Android project.
+
+Bundled inference runtime: ONNX Runtime Android 1.20.0, licensed under MIT. The ONNX Runtime third-party notices for that release are included alongside this file.
+
+Full license texts are in the adjacent LICENSE-*.txt assets. The model produces relative depth; it is not a metric distance sensor.
+
+Sources:
+- https://github.com/DepthAnything/Depth-Anything-V2
+- https://github.com/shubham0204/Depth-Anything-Android
+- https://github.com/microsoft/onnxruntime/tree/rel-1.20.0

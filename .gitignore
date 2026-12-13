@@ -4,6 +4,8 @@ analysis/unpacked/
 analysis/*.apk
 analysis/*.dex
 .venv/
+__pycache__/
+*.py[cod]
 *.jks
 keystore/
 .env
@@ -11,9 +13,13 @@ keystore/
 
 # Gradle / Android build outputs
 .gradle/
+**/.gradle/
 local.properties
 **/build/
 *.iml
 .idea/
 captures/
+
+# Downloaded inference weights are fetched by CI; never commit model binaries.
+tools-injector/app/src/main/assets/*.onnx
 .clone/
