@@ -110,7 +110,9 @@ data class ParameterSchema(
     val id: String,
     val name: String,
     val type: ParameterType,
-    val defaultValue: String
+    val defaultValue: String,
+    val minValue: Float? = null,
+    val maxValue: Float? = null
 )
 
 @Serializable

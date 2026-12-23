@@ -90,7 +90,6 @@ import com.ankitmotion.core.model.KeyableFloat
 import com.ankitmotion.core.model.Keyframe
 import com.ankitmotion.core.model.KeyframeEvaluator
 import com.ankitmotion.core.model.OperationProgress
-import com.ankitmotion.core.model.ParameterType
 import com.ankitmotion.core.model.ProjectMeta
 import com.ankitmotion.core.model.ReverseSettings
 import com.ankitmotion.core.model.Scene
@@ -159,6 +158,7 @@ fun EditorScreen(
     val playing = remember { mutableStateOf(false) }
     val undoStack = remember { mutableStateListOf<List<SceneElement>>() }
     val redoStack = remember { mutableStateListOf<List<SceneElement>>() }
+    val aeEffects = remember { EffectRegistry.all().filter { it.category == "AE Effects" } }
 
     val pickAudio = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
@@ -316,7 +316,8 @@ fun EditorScreen(
                             isVideo = selected?.type == ElementType.VIDEO,
                             modifier = Modifier.fillMaxSize(),
                             colorFilter = com.ankitmotion.feature.editor.media.EffectPreviewFilter
-                                .forEffects(selected?.effects.orEmpty())
+                                .forEffects(selected?.effects.orEmpty()),
+                            effects = selected?.effects.orEmpty()
                         )
                     }
                     if (showGrid.value) {
@@ -725,32 +726,56 @@ fun EditorScreen(
                         Text("Clear transform keys")
                     }
 
-                    Text("Effects (${EffectRegistry.all().size})", style = MaterialTheme.typography.labelLarge, color = Color.Black)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        EffectRegistry.all().take(6).forEach { def ->
-                            TextButton(onClick = {
-                                val instance = EffectRegistry.createInstance(def.id, System.currentTimeMillis())
-                                    ?: return@TextButton
-                                commit { it.copy(effects = it.effects + instance) }
-                            }) { Text(def.name) }
+                    if (selected.type == ElementType.IMAGE || selected.type == ElementType.VIDEO) {
+                        Text("AE Effects · ${aeEffects.size}", style = MaterialTheme.typography.labelLarge, color = Color.Black)
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            aeEffects.take(8).forEach { def ->
+                                TextButton(onClick = {
+                                    val instance = EffectRegistry.createInstance(def.id, System.currentTimeMillis())
+                                        ?: return@TextButton
+                                    commit { it.copy(effects = it.effects + instance) }
+                                }) { Text(def.name.removePrefix("S_")) }
+                            }
                         }
+                    } else {
+                        Text("AE Effects work on image and video layers.", style = MaterialTheme.typography.bodySmall)
                     }
                     selected.effects.forEach { instance ->
                         val def = EffectRegistry.get(instance.definitionId)
                         Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                             Column(Modifier.padding(8.dp)) {
-                                Text(def?.name ?: instance.definitionId)
-                                def?.parameters?.filter { it.type == ParameterType.FLOAT }?.forEach { param ->
-                                    val fallback = param.defaultValue.toFloatOrNull() ?: 0f
-                                    val value = instance.properties[param.id]?.toFloatOrNull() ?: fallback
-                                    Slider(
-                                        value = value,
-                                        valueRange = 0f..3f,
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        def?.name ?: instance.definitionId,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Switch(
+                                        checked = instance.enabled,
+                                        onCheckedChange = { enabled ->
+                                            commit {
+                                                it.copy(effects = it.effects.map { fx ->
+                                                    if (fx.instanceId == instance.instanceId) fx.copy(enabled = enabled) else fx
+                                                })
+                                            }
+                                        }
+                                    )
+                                    TextButton(onClick = {
+                                        commit { it.copy(effects = it.effects.filterNot { fx -> fx.instanceId == instance.instanceId }) }
+                                    }) { Text("Remove") }
+                                }
+                                def?.parameters?.forEach { parameter ->
+                                    EffectParameterControl(
+                                        parameter = parameter,
+                                        value = instance.properties[parameter.id] ?: parameter.defaultValue,
                                         onValueChange = { changed ->
                                             commit {
                                                 it.copy(effects = it.effects.map { fx ->
                                                     if (fx.instanceId == instance.instanceId) {
-                                                        fx.copy(properties = fx.properties + (param.id to changed.toString()))
+                                                        fx.copy(properties = fx.properties + (parameter.id to changed))
                                                     } else fx
                                                 })
                                             }
@@ -915,6 +940,7 @@ fun EditorScreen(
 
     if (showEffectBrowser.value) {
         EffectBrowserDialog(
+            targetType = selected?.type,
             onDismiss = { showEffectBrowser.value = false },
             onPick = { id ->
                 val instance = EffectRegistry.createInstance(id, System.currentTimeMillis())

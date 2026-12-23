@@ -21,4 +21,5 @@ dependencies {
     implementation(libs.androidx.media3.effect)
     implementation(libs.kotlinx.coroutines.android)
     implementation(project(":core-model"))
+    implementation(project(":core-effect"))
 }

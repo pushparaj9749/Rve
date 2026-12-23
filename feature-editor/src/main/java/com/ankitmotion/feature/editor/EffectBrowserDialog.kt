@@ -21,27 +21,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ankitmotion.core.effect.EffectRegistry
+import com.ankitmotion.core.model.ElementType
 
 /** Searchable effect browser — same idea as the reference app's EffectBrowserActivity. */
 @Composable
 internal fun EffectBrowserDialog(
+    targetType: ElementType? = null,
     onDismiss: () -> Unit,
     onPick: (String) -> Unit
 ) {
     val query = remember { mutableStateOf("") }
     val all = remember { EffectRegistry.all() }
-    val categories = remember(query.value) {
-        all.filter { effect ->
+    val eligible = remember(all, targetType) {
+        all.filter { effect -> targetType == null || targetType in effect.affinity }
+    }
+    val categories = remember(query.value, eligible) {
+        eligible.filter { effect ->
             query.value.isBlank() ||
                 effect.name.contains(query.value, ignoreCase = true) ||
                 effect.category.contains(query.value, ignoreCase = true) ||
+                effect.description.contains(query.value, ignoreCase = true) ||
                 effect.tags.any { it.contains(query.value, ignoreCase = true) }
         }.groupBy { it.category }
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Effects · ${all.size}") },
+        title = { Text("Effects · ${eligible.size}") },
         text = {
             Column {
                 OutlinedTextField(

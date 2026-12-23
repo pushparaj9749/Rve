@@ -9,6 +9,7 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
 import java.io.IOException
+import kotlin.math.max
 
 /** Info about one media file picked from the device gallery. */
 data class PickedMedia(
@@ -72,7 +73,7 @@ object MediaLoader {
     }
 
     fun thumbnail(context: Context, media: PickedMedia): Bitmap? {
-        return if (media.isVideo) {
+        val decoded = if (media.isVideo) {
             val retriever = MediaMetadataRetriever()
             try {
                 retriever.setDataSource(context, media.uri)
@@ -85,14 +86,46 @@ object MediaLoader {
             }
         } else {
             try {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 context.contentResolver.openInputStream(media.uri)?.use { input ->
-                    BitmapFactory.decodeStream(input)
+                    BitmapFactory.decodeStream(input, null, bounds)
+                }
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+                val options = BitmapFactory.Options().apply {
+                    inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, PREVIEW_EDGE)
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                }
+                context.contentResolver.openInputStream(media.uri)?.use { input ->
+                    BitmapFactory.decodeStream(input, null, options)
                 }
             } catch (_: IOException) {
                 null
             }
-        }
+        } ?: return null
+        return fitPreviewBitmap(decoded, PREVIEW_EDGE)
     }
+
+    private fun fitPreviewBitmap(bitmap: Bitmap, maxEdge: Int): Bitmap {
+        val largest = max(bitmap.width, bitmap.height)
+        if (largest <= maxEdge) return bitmap
+        val scale = maxEdge.toFloat() / largest
+        val resized = Bitmap.createScaledBitmap(
+            bitmap,
+            (bitmap.width * scale).toInt().coerceAtLeast(1),
+            (bitmap.height * scale).toInt().coerceAtLeast(1),
+            true
+        )
+        if (resized !== bitmap) bitmap.recycle()
+        return resized
+    }
+
+    private fun sampleSize(width: Int, height: Int, maxEdge: Int): Int {
+        var sample = 1
+        while (max(width / sample, height / sample) > maxEdge * 2) sample *= 2
+        return sample
+    }
+
+    private const val PREVIEW_EDGE = 640
 
     private fun takeReadPermission(context: Context, uri: Uri) {
         try {

@@ -19,4 +19,5 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.serialization.json)
     api(project(":core-model"))
+    testImplementation("junit:junit:4.13.2")
 }

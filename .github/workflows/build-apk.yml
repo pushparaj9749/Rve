@@ -43,7 +43,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+          gradle :core-effect:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
 
       - name: Dump build log to summary
         if: always()

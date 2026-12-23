@@ -22,8 +22,9 @@ Standing decisions still active: **no cloud, no account/ads/paywall**, Phase A f
 | Nested scenes | project se scene-reference layer | ✅ basic (recursive render pending) |
 | Media / audio browser | Photo Picker + `GetContent` audio picker | ✅ |
 | Effect browser | searchable, category-grouped dialog | ✅ |
-| 1,107 `.ta` effect presets | **20 curated real effects + 1,100 generated grade presets = 1,120**. Exact `.ta` binaries copy nahi kiye | ⚠️ parity count, different content |
-| Effect preset timing + preview | `PresetTiming` model + live ColorMatrix preview | ✅ basic |
+| 1,107 `.ta` effect presets | **20 existing curated effects + 41 clean-room AE texture/pattern/noise effects + 1,100 generated grade presets = 1,161**. Exact `.ta` binaries copy nahi kiye | ⚠️ parity count, different content |
+| AE texture controls + preview/export | Range-aware sliders, color swatches, toggles; procedural overlays in editor preview and SDR Media3 export (HDR bitmap overlay skipped) | ✅ implemented; build pending |
+| Effect preset timing + preview | `PresetTiming` model + ColorMatrix and procedural texture preview | ✅ basic |
 | Project save / import | Room DB + `.rve` JSON export/import via SAF | ✅ |
 | Templates | Home → Templates tab (3 sample starters) | ✅ basic |
 | Settings | local SharedPreferences (fps, export quality), cloud disabled | ✅ |
@@ -37,8 +38,9 @@ Standing decisions still active: **no cloud, no account/ads/paywall**, Phase A f
 - 3 original: Blur, Glow, Pixelate
 - 15 curated color/light/film effects
 - 2 extra shader effects: Pixelate XL, Edge detect
+- 41 clean-room AE texture, pattern, and noise/TV-style effects
 - 1,100 generated grade presets (`shader_adjust` par real parameter variations)
-- **Total: 1,120**
+- **Total: 1,161**
 
 ## Agla parity step (baaki cheezein)
 
@@ -46,6 +48,6 @@ Standing decisions still active: **no cloud, no account/ads/paywall**, Phase A f
 2. Custom font import + real font rendering
 3. Camera capture layer + nested scene merge
 4. GIF / PNG / JPEG / WebP / M4A exporters
-5. True GPU shader passes + custom font rendering (preview ab ColorMatrix se hota hai)
+5. General GPU shader graph for legacy effects + custom font rendering (the 41 AE textures already use shared procedural preview/export overlays)
 
 > Cloud/account/paywall kabhi nahi jab tak user decision badle na. Ye Phase A ka local check build hai.

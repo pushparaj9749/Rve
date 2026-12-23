@@ -62,6 +62,7 @@ object ExportEngine {
                 EditedMediaItem.Builder(mediaItem)
                     .setFrameRate(scene.fps)
                     .setRemoveAudio(element.type == ElementType.IMAGE)
+                    .setEffects(EffectExportPipeline.media3Effects(element.effects))
                     .build()
             }
             .toList()

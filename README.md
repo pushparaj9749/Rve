@@ -3,29 +3,29 @@
 Clean-room, local-only motion-graphics / video editor for Android.
 Built from behaviour learned from a reference APK — **no reference code, assets or branding copied**.
 
-## Current status — Phase A, slice 1 ✅
+## Current status — Phase A implementation in progress
 
 Implemented:
 
 - Multi-module Kotlin + Jetpack Compose project skeleton
 - Core models: `Scene`, `SceneElement`, `Keyable*`, `EffectDefinition`, `EffectInstance`, `ReverseSettings`
 - Room persistence + `ProjectRepository` (`.db` local, no cloud)
-- Effect registry stub (`Blur`, `Glow`, `Pixelate`) — extensible to 1,200+ effects
+- Searchable effect registry with **41 clean-room AE texture/pattern/noise effects**, adjustable controls, editor preview overlays, and Media3 export support
 - Home screen: reference-like 3-tab layout (Home / Projects / My Elements), drawer, full-screen Create Project page
 - Editor: reference-like project bar, canvas tool rail, info/play bar, timeline and layer property panel
 - Real photo/video picker, keyframes, effect browser, reverse panel, project import/export
 - App icon + theme (`Ankit motion+` branding)
 
-**Implemented:** After Motion Z+ local feature parity — text/shape/drawing/audio layers, keyframes + easing, blending/fill/shadow/speed controls, searchable effect browser (**1,120 effects**), project import/export, templates, settings, real local video+audio reverse, Media3 H.264/AAC export + Gallery save. See `FEATURE_PARITY.md`.
+**Implemented:** After Motion Z+ local feature parity — text/shape/drawing/audio layers, keyframes + easing, blending/fill/shadow/speed controls, searchable effect browser (**1,161 effects**, including 41 clean-room, customizable AE texture/pattern/noise effects), project import/export, templates, settings, real local video+audio reverse, Media3 H.264/AAC export + Gallery save. AE texture overlays update the editor preview and are applied in image/video export where Media3 supports them. See `FEATURE_PARITY.md`.
 
-**Still pending:** real GPU shader passes (preview is a ColorMatrix approximation), full nested-scene export flattening, GIF/image/M4A exporters, foreground service for long jobs, cloud (never), paid version (later). Camera capture and nested scenes have basic support.
+**Still pending:** a general GPU shader graph for legacy effects (the new AE textures use procedural bitmap overlays in preview and Media3 export), full nested-scene export flattening, GIF/image/M4A exporters, foreground service for long jobs, cloud (never), paid version (later). Camera capture and nested scenes have basic support.
 
 ## Decisions
 
 | Item | Value |
 | --- | --- |
 | App name | Ankit motion+ |
-| Stack | Kotlin + Jetpack Compose + Room + Media3 planned |
+| Stack | Kotlin + Jetpack Compose + Room + Media3 export |
 | Network | **None** — no INTERNET permission, no cloud/account/ads |
 | Release | Phase A = free check build; Phase B = paid version later |
 | UI | Restored to the reverse-engineered reference layout/flow; no re-skin until explicitly approved |

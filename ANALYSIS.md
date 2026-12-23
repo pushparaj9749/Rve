@@ -420,7 +420,7 @@ APK ke `res/layout/*` XML decode karke exact screen skeleton confirm kiya gaya (
 - Play bar **46dp** (`activity_edit_playbar.xml`): undo, redo, previous frame, play, next frame, copy/paste menu, bookmark, panel close.
 - Timeline `RecyclerViewEx` pinned to bottom: row height **28dp**, header width `timeline_header_width_expanded`, grip width `timeline_grip_width`, `TimelineLayoutManager`; bottom-left 40dp add-layer button and bottom-right overflow.
 - Add-layer popup (`activity_edit_addpopup.xml`) items: **Media, Text, Shape, Camera, Audio, Freehand Drawing, Vector Drawing, Empty Group, Element / Project, Object / Element, Template**.
-- Property panel `edit_panel_height` occupies bottom when a layer is selected; the 1,120-effect browser is a separate dialog/search surface.
+- Property panel `edit_panel_height` occupies bottom when a layer is selected; the current 1,161-entry clean-room effect registry is surfaced in a separate searchable dialog (including 41 AE texture/pattern/noise effects; not a one-to-one copy of reference `.ta` presets).
 
 ### Interpretation for Ankit motion+
 

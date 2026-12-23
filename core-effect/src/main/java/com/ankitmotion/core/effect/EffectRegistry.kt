@@ -11,8 +11,7 @@ import com.ankitmotion.core.model.PresetTiming
 import com.ankitmotion.core.model.RenderPass
 
 /**
- * Extensible effect registry for Ankit motion+.
- * Phase A ships a small set; more effects are added here without touching UI/editor code.
+ * Extensible effect registry shared by the browser, editor controls, preview, and export.
  */
 object EffectRegistry {
     private val definitions: MutableMap<String, EffectDefinition> = linkedMapOf()
@@ -24,8 +23,8 @@ object EffectRegistry {
                 name = "Blur",
                 type = EffectType.SHADER,
                 parameters = listOf(
-                    ParameterSchema("amount", "Amount", ParameterType.FLOAT, "4.0"),
-                    ParameterSchema("edge", "Edge fade", ParameterType.FLOAT, "0.5")
+                    ParameterSchema("amount", "Amount", ParameterType.FLOAT, "4.0", 0f, 24f),
+                    ParameterSchema("edge", "Edge fade", ParameterType.FLOAT, "0.5", 0f, 1f)
                 ),
                 renderPasses = listOf(RenderPass("shader_blur")),
                 presets = listOf(
@@ -40,7 +39,7 @@ object EffectRegistry {
                 name = "Glow",
                 type = EffectType.SHADER,
                 parameters = listOf(
-                    ParameterSchema("radius", "Radius", ParameterType.FLOAT, "12.0"),
+                    ParameterSchema("radius", "Radius", ParameterType.FLOAT, "12.0", 0f, 40f),
                     ParameterSchema("color", "Color", ParameterType.COLOR, "#FFFFFF")
                 ),
                 renderPasses = listOf(RenderPass("shader_glow")),
@@ -53,7 +52,7 @@ object EffectRegistry {
                 id = "effect.pixelate",
                 name = "Pixelate",
                 type = EffectType.SHADER,
-                parameters = listOf(ParameterSchema("size", "Pixel size", ParameterType.FLOAT, "8.0")),
+                parameters = listOf(ParameterSchema("size", "Pixel size", ParameterType.FLOAT, "8.0", 2f, 64f)),
                 renderPasses = listOf(RenderPass("shader_pixelate")),
                 presets = listOf(EffectPreset("pixelate.default", "Default", mapOf("size" to "8.0"))),
                 affinity = setOf(ElementType.IMAGE, ElementType.VIDEO, ElementType.SHAPE)
@@ -100,6 +99,6 @@ object EffectRegistry {
         )
     }
 
-    /** Long-term target: 1200+ definitions. Phase A starts small. */
+    /** Registry currently contains 1,161 definitions; the long-term target remains 1,200+. */
     val targetSize: Int = 1200
 }

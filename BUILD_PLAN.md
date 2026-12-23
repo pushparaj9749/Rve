@@ -61,15 +61,16 @@
 - [x] Slice 1: stack (Kotlin/Compose), 8 modules, theme, navigation, manifest, icon
 - [x] Slice 1: `core-model` data classes (Scene/Element/Effect/Reverse)
 - [x] Slice 1: Room DB + `ProjectRepository` (local-only)
-- [x] Slice 1: `EffectRegistry` stub (Blur/Glow/Pixelate)
+- [x] Slice 1: initial `EffectRegistry` definitions (Blur/Glow/Pixelate), later expanded with curated and clean-room texture effects
 - [x] Slice 1: Home screen (project list + new project dialog)
 - [x] Slice 1: Editor skeleton (preview/layers/inspector/timeline) + Reverse panel UI
 - [x] Slice 2: real media picker + add image/video layers (photos/videos → thumbnails → layer, persisted URI)
 - [x] Slice 3: keyframe interpolation + easing (KeyframeEvaluator, playhead UI, 4 easing curves)
-- [x] Slice 4: effects catalog (20 definitions + 3 GLSL shaders + parameter UI) — GPU preview wiring still pending
+- [x] Slice 4: base effect catalog + adjustable parameter UI and Media3 export path
+- [x] Slice 4 follow-up: 41 clean-room AE texture/pattern/noise effects, bounded controls, preview overlays, and per-image/video Media3 effects
 - [x] Slice 5: real video+audio reverse worker (local VideoProcessor, progress)
 - [x] Slice 6: Media3 Transformer export (H.264/AAC) + Gallery save
-- [x] Parity pass: text/shape/drawing/audio layers, effect browser (1,120), project import/export, templates/settings — see `FEATURE_PARITY.md`
+- [x] Parity pass: text/shape/drawing/audio layers, effect browser (1,161), project import/export, templates/settings — see `FEATURE_PARITY.md`
 - [ ] Build verification (agent sandbox me JDK/Gradle nahi — Android Studio me sync karna hoga)
 
 ## Phase 7 — Verify & harden
@@ -103,4 +104,4 @@
 - Kisi doosre system/service par bina permission ke experiments
 - Cloud/account/ads/remote config — user ne nahi chaha
 - Paid version — Phase A check build ke baad hi
-- **Code likhna abhi — user ne abhi start karne se mana kiya**
+- No proprietary plug-ins or reference effect binaries; the effect names are labels for clean-room implementations

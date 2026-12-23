@@ -8,9 +8,8 @@ import com.ankitmotion.core.model.PresetTiming
 import com.ankitmotion.core.model.RenderPass
 
 /**
- * Clean-room GLSL snippets for Phase A.
- * One reusable "adjust" shader + presets gives many named effects without 1200 files.
- * Full GPU graph wiring is the next engine slice; definitions are already render-ready.
+ * Clean-room shaders and parameterized definitions. AE texture effects share a deterministic
+ * procedural bitmap renderer in editor preview and Media3 export.
  */
 object ShaderCatalog {
 
@@ -63,10 +62,28 @@ object ShaderCatalog {
         }
     """
 
+    const val AE_TEXTURE_FRAGMENT = """
+        precision mediump float;
+        varying vec2 vUv;
+        uniform sampler2D uTexture;
+        uniform float uAmount;
+        uniform float uFrequency;
+        uniform float uAngle;
+        uniform vec3 uColorA;
+        uniform vec3 uColorB;
+        void main() {
+            vec4 source = texture2D(uTexture, vUv);
+            float wave = 0.5 + 0.5 * sin((vUv.x * cos(uAngle) + vUv.y * sin(uAngle)) * uFrequency * 6.28318);
+            vec3 pattern = mix(uColorA, uColorB, wave);
+            gl_FragColor = vec4(mix(source.rgb, pattern, clamp(uAmount, 0.0, 1.0)), source.a);
+        }
+    """
+
     val shaders: Map<String, String> = mapOf(
         "shader_adjust" to ADJUST_FRAGMENT,
         "shader_pixelate" to PIXELATE_FRAGMENT,
-        "shader_edge" to EDGE_FRAGMENT
+        "shader_edge" to EDGE_FRAGMENT,
+        "shader_ae_texture" to AE_TEXTURE_FRAGMENT
     )
 
     val definitions: List<EffectDefinition> = buildDefinitions()
@@ -151,6 +168,9 @@ object ShaderCatalog {
                 renderPasses = listOf(RenderPass("shader_edge"))
             )
         )
+        // Clean-room texture/pattern definitions use original procedural shapes, not plug-ins/assets.
+        list.addAll(AeTextureEffectCatalog.definitions)
+
         // 1,100 clean-room generated grade presets (real parameter variations on shader_adjust).
         // Reference app ships 1,107 compiled .ta presets — those binaries are not copied.
         val tints = listOf("#FFFFFF", "#9AD8FF", "#FFC38A", "#7CF9FF", "#FF7A45", "#FFD9A0", "#C4B5FD")
@@ -209,8 +229,10 @@ object ShaderCatalog {
         max: Float = 1f
     ): ParameterSchema = ParameterSchema(
         id = id,
-        name = "$name ($min–$max)",
+        name = name,
         type = ParameterType.FLOAT,
-        defaultValue = default.toString()
+        defaultValue = default.toString(),
+        minValue = min,
+        maxValue = max
     )
 }
