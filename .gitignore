@@ -23,3 +23,6 @@ captures/
 # Downloaded inference weights are fetched by CI; never commit model binaries.
 tools-injector/app/src/main/assets/*.onnx
 .clone/
+
+# Local APK delivery artifacts
+build-artifacts/
